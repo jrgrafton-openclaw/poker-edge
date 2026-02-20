@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Poker Edge — Texas Hold'em Reference</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0a0a0f;
+  --bg2:       #0f0f1a;
+  --bg3:       #141428;
+  --card-bg:   #12121e;
+  --gold:      #FFD700;
+  --gold2:     #FFA500;
+  --red:       #FF3366;
+  --green:     #00FF88;
+  --purple:    #9B59B6;
+  --blue:      #4FC3F7;
+  --text:      #e8e8f0;
+  --muted:     #7070a0;
+  --border:    rgba(255,215,0,0.15);
+  --radius:    12px;
+  --card-w:    52px;
+  --card-h:    72px;
+  --nav-h:     64px;
+  --font-head: 'Cinzel', serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+html { font-size: 16px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  /* Felt texture */
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(155,89,182,0.08) 0%, transparent 60%),
+    repeating-linear-gradient(0deg, transparent, transparent 24px, rgba(255,255,255,0.015) 24px, rgba(255,255,255,0.015) 25px),
+    repeating-linear-gradient(90deg, transparent, transparent 24px, rgba(255,255,255,0.015) 24px, rgba(255,255,255,0.015) 25px);
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,10,15,0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px 10px;
+  text-align: center;
+}
+header h1 {
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 50%, var(--red) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(0 0 12px rgba(255,215,0,0.4));
+}
+header .subtitle {
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+main {
+  padding-bottom: calc(var(--nav-h) + 16px);
+  min-height: calc(100vh - 60px);
+}
+
+/* Tab panels */
+.tab-panel { display: none; padding: 16px; }
+.tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Section titles */
+.section-title {
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.06em;
+  margin: 20px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  text-shadow: 0 0 20px rgba(255,215,0,0.4);
+}
+.section-title:first-child { margin-top: 4px; }
+
+/* ============================================================
+   BOTTOM NAV
+   ============================================================ */
+nav.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 200;
+  height: var(--nav-h);
+  background: rgba(10,10,15,0.97);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: stretch;
+}
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px 4px;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: color 0.2s, background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+}
+.nav-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 2px;
+  background: var(--gold);
+  border-radius: 0 0 2px 2px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.nav-btn.active { color: var(--gold); }
+.nav-btn.active::before { opacity: 1; }
+.nav-btn .nav-icon { font-size: 1.3rem; line-height: 1; }
+.nav-btn:active { background: rgba(255,215,0,0.05); }
+
+/* ============================================================
+   PLAYING CARDS  (CSS art)
+   ============================================================ */
+.hand-display {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.playing-card {
+  width: var(--card-w);
+  height: var(--card-h);
+  background: #fafaf8;
+  border-radius: 6px;
+  border: 1.5px solid rgba(255,255,255,0.6);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+  box-shadow:
+    0 2px 8px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.9);
+  transition: transform 0.15s, box-shadow 0.15s;
+  flex-shrink: 0;
+  user-select: none;
+}
+.playing-card.red-suit { color: #cc0000; }
+.playing-card.black-suit { color: #111; }
+.playing-card.glow-gold {
+  box-shadow: 0 0 12px rgba(255,215,0,0.7), 0 2px 8px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.9);
+  border-color: var(--gold);
+}
+.playing-card.glow-red {
+  box-shadow: 0 0 12px rgba(255,51,102,0.6), 0 2px 8px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+.card-rank {
+  font-size: 0.85rem;
+  font-weight: 800;
+  position: absolute;
+  top: 4px; left: 5px;
+  line-height: 1;
+}
+.card-rank-bot {
+  font-size: 0.85rem;
+  font-weight: 800;
+  position: absolute;
+  bottom: 4px; right: 5px;
+  line-height: 1;
+  transform: rotate(180deg);
+}
+.card-suit-center {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.card-suit-sm {
+  font-size: 0.7rem;
+}
+/* Card back */
+.playing-card.back {
+  background: linear-gradient(135deg, #1a1a3e 25%, #2a1a5e 50%, #1a1a3e 75%);
+  border-color: var(--gold);
+}
+.playing-card.back::after {
+  content: '🂠';
+  font-size: 2.5rem;
+  color: rgba(255,215,0,0.3);
+}
+
+/* Selectable cards (win calculator) */
+.playing-card.selectable {
+  cursor: pointer;
+  background: #f5f3ee;
+}
+.playing-card.selectable:hover { transform: translateY(-4px); box-shadow: 0 6px 16px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.9); }
+.playing-card.selected {
+  border-color: var(--green) !important;
+  box-shadow: 0 0 16px rgba(0,255,136,0.8), 0 2px 8px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.9) !important;
+  transform: translateY(-4px);
+}
+.playing-card.used-community {
+  border-color: var(--blue) !important;
+  box-shadow: 0 0 12px rgba(79,195,247,0.6), 0 2px 8px rgba(0,0,0,0.6) !important;
+  opacity: 0.85;
+}
+.playing-card.disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ============================================================
+   HAND RANKINGS TAB
+   ============================================================ */
+.hand-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 10px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.hand-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,215,0,0.03) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hand-card:nth-child(1) { border-left: 3px solid var(--gold); }
+.hand-card:nth-child(1) .hand-name { color: var(--gold); text-shadow: 0 0 20px rgba(255,215,0,0.6); }
+.hand-card:nth-child(2) { border-left: 3px solid var(--gold2); }
+.hand-card:nth-child(2) .hand-name { color: var(--gold2); text-shadow: 0 0 20px rgba(255,165,0,0.5); }
+.hand-card:nth-child(3) { border-left: 3px solid #ff6b35; }
+.hand-card:nth-child(3) .hand-name { color: #ff6b35; text-shadow: 0 0 20px rgba(255,107,53,0.5); }
+.hand-card:nth-child(4) { border-left: 3px solid #e67e22; }
+.hand-card:nth-child(4) .hand-name { color: #e67e22; }
+.hand-card:nth-child(5) { border-left: 3px solid #27ae60; }
+.hand-card:nth-child(5) .hand-name { color: #27ae60; }
+.hand-card:nth-child(6) { border-left: 3px solid var(--blue); }
+.hand-card:nth-child(6) .hand-name { color: var(--blue); }
+.hand-card:nth-child(n+7) { border-left: 3px solid var(--muted); }
+.hand-card:nth-child(n+7) .hand-name { color: #aaa; }
+
+.hand-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.hand-rank-badge {
+  width: 28px; height: 28px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.hand-name {
+  font-family: var(--font-head);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  flex: 1;
+  margin-left: 10px;
+}
+.rarity-badge {
+  font-size: 0.6rem;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.rarity-legendary { background: rgba(255,215,0,0.15); color: var(--gold); border: 1px solid rgba(255,215,0,0.3); }
+.rarity-epic      { background: rgba(155,89,182,0.15); color: var(--purple); border: 1px solid rgba(155,89,182,0.3); }
+.rarity-rare      { background: rgba(79,195,247,0.15); color: var(--blue); border: 1px solid rgba(79,195,247,0.3); }
+.rarity-uncommon  { background: rgba(0,255,136,0.1); color: var(--green); border: 1px solid rgba(0,255,136,0.25); }
+.rarity-common    { background: rgba(120,120,150,0.1); color: var(--muted); border: 1px solid rgba(120,120,150,0.2); }
+
+.hand-desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+/* ============================================================
+   PRE-FLOP TAB
+   ============================================================ */
+.preflop-matrix-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -16px;
+  padding: 0 16px 8px;
+}
+.matrix-table {
+  border-collapse: separate;
+  border-spacing: 2px;
+  min-width: 390px;
+  font-size: 0.52rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin: 0 auto;
+}
+.matrix-table th {
+  width: 26px; height: 26px;
+  text-align: center;
+  font-family: var(--font-head);
+  font-size: 0.6rem;
+  color: var(--gold);
+  padding: 0;
+  font-weight: 700;
+}
+.matrix-table td {
+  width: 26px; height: 26px;
+  text-align: center;
+  border-radius: 3px;
+  cursor: default;
+  padding: 0;
+  transition: transform 0.1s, box-shadow 0.1s;
+  font-family: var(--font-body);
+  position: relative;
+}
+.matrix-table td:hover { transform: scale(1.3); z-index: 10; box-shadow: 0 0 8px rgba(255,215,0,0.5); }
+.m-premium  { background: #00c853; color: #003d19; }
+.m-strong   { background: #69f0ae; color: #003d19; }
+.m-playable { background: #ffd600; color: #3d2e00; }
+.m-marginal { background: #ff6d00; color: #2d1600; }
+.m-fold     { background: #1a1a2e; color: #555580; border: 1px solid rgba(255,255,255,0.05); }
+.m-pair-premium { background: #aa00ff; color: #fff; }
+.m-pair-strong  { background: #7c4dff; color: #fff; }
+.m-pair-playable{ background: #651fff; color: #ddd; }
+.m-pair-marginal{ background: #4527a0; color: #ccc; }
+.m-pair-fold    { background: #1a1a3e; color: #8888bb; }
+
+.matrix-legend {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin: 12px 0;
+  font-size: 0.7rem;
+}
+.legend-item { display: flex; align-items: center; gap: 5px; }
+.legend-dot {
+  width: 12px; height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.stat-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  text-align: center;
+}
+.stat-value {
+  font-family: var(--font-head);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--green);
+  text-shadow: 0 0 16px rgba(0,255,136,0.4);
+}
+.stat-label {
+  font-size: 0.65rem;
+  color: var(--muted);
+  margin-top: 4px;
+  line-height: 1.3;
+}
+
+.hand-categories {
+  display: flex; flex-direction: column; gap: 8px;
+  margin-top: 8px;
+}
+.hand-cat {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+.hand-cat-title {
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.hand-cat-title.premium { color: #aa00ff; text-shadow: 0 0 12px rgba(170,0,255,0.4); }
+.hand-cat-title.strong  { color: var(--green); text-shadow: 0 0 12px rgba(0,255,136,0.3); }
+.hand-cat-title.playable{ color: var(--gold); text-shadow: 0 0 12px rgba(255,215,0,0.3); }
+.hand-cat-title.marginal{ color: var(--red); text-shadow: 0 0 12px rgba(255,51,102,0.3); }
+.hand-cat-hands {
+  display: flex; flex-wrap: wrap; gap: 5px;
+}
+.hand-pip {
+  font-size: 0.7rem;
+  padding: 2px 7px;
+  border-radius: 12px;
+  font-weight: 600;
+  background: rgba(255,255,255,0.07);
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.matchup-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  margin-top: 8px;
+}
+.matchup-table th {
+  text-align: left;
+  padding: 6px 8px;
+  color: var(--gold);
+  font-family: var(--font-head);
+  font-size: 0.7rem;
+  border-bottom: 1px solid var(--border);
+}
+.matchup-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--text);
+}
+.matchup-table tr:hover td { background: rgba(255,255,255,0.03); }
+.win-pct { font-weight: 700; color: var(--green); }
+.lose-pct { font-weight: 700; color: var(--red); }
+
+/* ============================================================
+   STRATEGY TIPS TAB
+   ============================================================ */
+.tip-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.tip-card:active { transform: scale(0.98); }
+.tip-card.beginner { border-left: 3px solid var(--green); }
+.tip-card.intermediate { border-left: 3px solid var(--purple); }
+.tip-card.advanced { border-left: 3px solid var(--red); }
+.tip-icon {
+  font-size: 1.6rem;
+  width: 36px;
+  text-align: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.tip-content {}
+.tip-title {
+  font-family: var(--font-head);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.tip-body {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.tip-tag {
+  display: inline-block;
+  font-size: 0.58rem;
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.tag-beginner     { background: rgba(0,255,136,0.1); color: var(--green); border: 1px solid rgba(0,255,136,0.25); }
+.tag-intermediate { background: rgba(155,89,182,0.1); color: var(--purple); border: 1px solid rgba(155,89,182,0.25); }
+
+/* ============================================================
+   WIN CALCULATOR TAB
+   ============================================================ */
+.calc-section {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.calc-label {
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 10px;
+  letter-spacing: 0.05em;
+}
+
+/* Card picker */
+.card-picker {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+.picker-suits {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: 3px;
+  min-width: 340px;
+}
+.picker-card {
+  aspect-ratio: 3/4;
+  background: #fafaf8;
+  border-radius: 4px;
+  border: 1.5px solid rgba(200,200,200,0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.55rem;
+  font-weight: 700;
+  transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+  -webkit-tap-highlight-color: transparent;
+  line-height: 1.1;
+  padding: 1px;
+}
+.picker-card:hover { transform: scale(1.15); z-index: 5; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+.picker-card.red-suit { color: #cc0000; }
+.picker-card.black-suit { color: #111; }
+.picker-card.selected-hole {
+  border-color: var(--green) !important;
+  box-shadow: 0 0 10px rgba(0,255,136,0.7) !important;
+  transform: scale(1.1);
+}
+.picker-card.selected-community {
+  border-color: var(--blue) !important;
+  box-shadow: 0 0 10px rgba(79,195,247,0.7) !important;
+  transform: scale(1.1);
+}
+.picker-card.disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.picker-suit-row {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  margin-bottom: 3px;
+}
+.picker-suit-label {
+  font-size: 0.7rem;
+  width: 16px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* Selected hand display */
+.selected-cards-display {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.card-slot {
+  width: 52px; height: 72px;
+  border-radius: 6px;
+  border: 2px dashed rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  color: var(--muted);
+  background: rgba(255,255,255,0.03);
+  transition: border-color 0.2s;
+}
+.card-slot.filled { border-color: transparent; }
+
+/* Picker mode toggle */
+.picker-mode {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.mode-btn {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.04);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.mode-btn.active { background: rgba(255,215,0,0.12); color: var(--gold); border-color: rgba(255,215,0,0.35); }
+
+/* Result display */
+.result-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+  margin-top: 12px;
+}
+.result-pct {
+  font-family: var(--font-head);
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--green), #00cc6a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 16px rgba(0,255,136,0.5));
+}
+.result-pct.medium { background: linear-gradient(135deg, var(--gold), var(--gold2)); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 16px rgba(255,215,0,0.4)); }
+.result-pct.low    { background: linear-gradient(135deg, var(--red), #cc0044); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 16px rgba(255,51,102,0.4)); }
+.result-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 4px;
+  margin-bottom: 12px;
+}
+.recommendation {
+  display: inline-block;
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-top: 4px;
+}
+.rec-fold  { background: rgba(255,51,102,0.15); color: var(--red); border: 1px solid rgba(255,51,102,0.35); }
+.rec-call  { background: rgba(255,215,0,0.12); color: var(--gold); border: 1px solid rgba(255,215,0,0.3); }
+.rec-raise { background: rgba(0,255,136,0.12); color: var(--green); border: 1px solid rgba(0,255,136,0.3); }
+
+.result-breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+  text-align: left;
+}
+.breakdown-item { font-size: 0.72rem; }
+.breakdown-key { color: var(--muted); }
+.breakdown-val { color: var(--text); font-weight: 600; }
+
+/* Progress bar */
+.equity-bar {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 10px 0 6px;
+}
+.equity-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--green), #00cc6a);
+  transition: width 0.5s ease;
+}
+
+/* Reset btn */
+.reset-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.04);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-body);
+  margin-top: 10px;
+  transition: all 0.2s;
+}
+.reset-btn:hover { background: rgba(255,51,102,0.1); color: var(--red); border-color: rgba(255,51,102,0.3); }
+
+/* ============================================================
+   GLOW ANIMATIONS
+   ============================================================ */
+@keyframes goldPulse {
+  0%, 100% { text-shadow: 0 0 20px rgba(255,215,0,0.4); }
+  50% { text-shadow: 0 0 30px rgba(255,215,0,0.7), 0 0 50px rgba(255,215,0,0.3); }
+}
+.glow-animate { animation: goldPulse 2.5s ease-in-out infinite; }
+
+@keyframes cardGlow {
+  0%, 100% { box-shadow: 0 0 12px rgba(255,215,0,0.4), 0 2px 8px rgba(0,0,0,0.6); }
+  50% { box-shadow: 0 0 24px rgba(255,215,0,0.8), 0 2px 8px rgba(0,0,0,0.6); }
+}
+.hand-card:first-child .hand-display .playing-card:first-child { animation: cardGlow 2s ease-in-out infinite; }
+
+/* ============================================================
+   MISC UTILS
+   ============================================================ */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 16px 0;
+}
+.info-note {
+  background: rgba(79,195,247,0.06);
+  border: 1px solid rgba(79,195,247,0.15);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.73rem;
+  color: #99d8f5;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+.info-note strong { color: var(--blue); }
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,215,0,0.2); border-radius: 2px; }
+
+/* Picker grid rows */
+.picker-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 320px;
+}
+.picker-row {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.picker-row-label {
+  font-size: 0.75rem;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.picker-mini-card {
+  flex: 1;
+  height: 30px;
+  background: #f8f6f0;
+  border-radius: 3px;
+  border: 1.5px solid rgba(200,200,200,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.6rem;
+  font-weight: 700;
+  transition: transform 0.1s, box-shadow 0.1s;
+  -webkit-tap-highlight-color: transparent;
+  min-width: 22px;
+}
+.picker-mini-card.red-suit  { color: #cc0000; }
+.picker-mini-card.black-suit { color: #222; }
+.picker-mini-card:hover { transform: scale(1.2); z-index: 5; box-shadow: 0 3px 8px rgba(0,0,0,0.5); }
+.picker-mini-card.selected-hole {
+  border-color: var(--green) !important;
+  box-shadow: 0 0 8px rgba(0,255,136,0.8) !important;
+  background: #e8fff4 !important;
+}
+.picker-mini-card.selected-community {
+  border-color: var(--blue) !important;
+  box-shadow: 0 0 8px rgba(79,195,247,0.8) !important;
+  background: #e6f5ff !important;
+}
+.picker-mini-card.disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="glow-animate">♠ POKER EDGE ♥</h1>
+  <div class="subtitle">Texas Hold'em Quick Reference</div>
+</header>
+
+<main>
+  <!-- ===================== TAB 1: HAND RANKINGS ===================== -->
+  <div id="tab-hands" class="tab-panel active">
+
+    <h2 class="section-title">Hand Rankings</h2>
+
+    <!-- Royal Flush -->
+    <div class="hand-card">
+      <div class="hand-header">
+        <div class="hand-rank-badge">1</div>
+        <div class="hand-name">Royal Flush</div>
+        <span class="rarity-badge rarity-legendary">Legendary</span>
+      </div>
+      <div class="hand-display" id="hd-royal"></div>
+      <div class="hand-desc">The unbeatable hand. A, K, Q, J, 10 — all in the same suit. Odds: ~1 in 649,740 deals.</div>
+    </div>
+
+    <!-- Straight Flush -->
+    <div class="hand-card">
+      <div class="hand-header">
+        <div class="hand-rank-badge">2</div>
+        <div class="hand-name">Straight Flush</div>
+        <span class="rarity-badge rarity-legendary">Legendary</span>
+      </div>
+      <div class="hand-display" id="hd-sf"></div>
+      <div class="hand-desc">Five consecutive cards in the same suit. Odds: ~1 in 72,193.</div>
+    </div>
+
+    <!-- Four of a Kind -->
+    <div class="hand-card">
+      <div class="hand-header">
+        <div class="hand-rank-badge">3</div>
+        <div class="hand-name">Four of a Kind</div>
+        <span class="rarity-badge rarity-epic">Epic</span>
+      </div>
+      <div class="hand-display" id="hd-foak"></div>
+      <div class="hand-desc">Four cards of the same rank. Also called "quads". Odds: ~1 in 4,165.</div>
+    </div>
+
+    <!-- Full House -->
+    <div class="hand-card">
+      <div class="hand-header">
+        <div class="hand-rank-badge">4</div>
+        <div class="hand-name">Full House</div>
+        <span class="rarity-badge rarity-epic">Epic</span>
+      </div>
+      <div class="hand-display" id="hd-fh"></div>
+      <div class="hand-desc">Three of a kind plus a pair. Ties broken by the triplet rank. Odds: ~1 in 694.</div>
+    </div>
+
+    <!-- Flush -->
+    <div class="hand-card">
+      <div class="hand-header">
+        <div class="hand-rank-badge">5</div>
+        <div class="hand-name">Flush</div>
+        <span class="rarity-badge rarity-rare">Rare</span>
+      </div>
+      <div class="hand-display" id="hd-flush"></div>
+      <div class="hand-desc">Five cards of the same suit (not in sequence). Highest card wins ties. Odds: ~1 in 509.</div>
+    </div>
+
+    <!-- Straight -->
+    <div class="hand-card">
+      <div class="hand-header">
+        <div class="hand-rank-badge">6</div>
+        <div class="hand-name">Straight</div>
+        <span class="rarity-badge rarity-rare">Rare</span>
+      </div>
+      <div class="hand-display" id="hd-straight"></div>
+      <div class="hand-desc">Five consecutive cards of mixed suits. Ace can be high or low. Odds: ~1 in 255.</div>
+    </div>
+
+    <!-- Three of a Kind -->
+    <div class="hand-card">
+      <div class="hand-header">
+        <div class="hand-rank-badge">7</div>
+        <div class="hand-name">Three of a Kind</div>
+        <span class="rarity-badge rarity-uncommon">Uncommon</span>
+      </div>
+      <div class="hand-display" id="hd-toak"></div>
+      <div class="hand-desc">Three cards of the same rank. Also called "trips" or a "set" when using a pocket pair. Odds: ~1 in 47.</div>
+    </div>
+
+    <!-- Two Pair -->
+    <div class="hand-card">
+      <div class="hand-header">
+        <div class="hand-rank-badge">8</div>
+        <div class="hand-name">Two Pair</div>
+        <span class="rarity-badge rarity-uncommon">Uncommon</span>
+      </div>
+      <div class="hand-display" id="hd-twopair"></div>
+      <div class="hand-desc">Two different pairs. The highest pair wins ties, then second pair, then kicker. Odds: ~1 in 21.</div>
+    </div>
+
+    <!-- One Pair -->
+    <div class="hand-card">
+      <div class="hand-header">
+        <div class="hand-rank-badge">9</div>
+        <div class="hand-name">One Pair</div>
+        <span class="rarity-badge rarity-common">Common</span>
+      </div>
+      <div class="hand-display" id="hd-pair"></div>
+      <div class="hand-desc">Two cards of the same rank. Most common made hand. Odds: ~1 in 2.4 (42% of hands).</div>
+    </div>
+
+    <!-- High Card -->
+    <div class="hand-card">
+      <div class="hand-header">
+        <div class="hand-rank-badge">10</div>
+        <div class="hand-name">High Card</div>
+        <span class="rarity-badge rarity-common">Common</span>
+      </div>
+      <div class="hand-display" id="hd-highcard"></div>
+      <div class="hand-desc">No matching cards. Highest card plays. About 50% of all 5-card hands are high card.</div>
+    </div>
+
+  </div>
+
+  <!-- ===================== TAB 2: PRE-FLOP ODDS ===================== -->
+  <div id="tab-preflop" class="tab-panel">
+
+    <h2 class="section-title">Starting Hand Categories</h2>
+    <div class="hand-categories">
+      <div class="hand-cat">
+        <div class="hand-cat-title premium">👑 Premium — Always Play / 3-Bet</div>
+        <div class="hand-cat-hands">
+          <span class="hand-pip">AA</span><span class="hand-pip">KK</span><span class="hand-pip">QQ</span>
+          <span class="hand-pip">JJ</span><span class="hand-pip">AKs</span><span class="hand-pip">AKo</span>
+        </div>
+      </div>
+      <div class="hand-cat">
+        <div class="hand-cat-title strong">💪 Strong — Raise Most Positions</div>
+        <div class="hand-cat-hands">
+          <span class="hand-pip">TT</span><span class="hand-pip">99</span><span class="hand-pip">AQs</span>
+          <span class="hand-pip">AJs</span><span class="hand-pip">AQo</span><span class="hand-pip">KQs</span>
+          <span class="hand-pip">88</span><span class="hand-pip">ATs</span>
+        </div>
+      </div>
+      <div class="hand-cat">
+        <div class="hand-cat-title playable">🃏 Playable — Position Dependent</div>
+        <div class="hand-cat-hands">
+          <span class="hand-pip">77</span><span class="hand-pip">66</span><span class="hand-pip">AJo</span>
+          <span class="hand-pip">KJs</span><span class="hand-pip">KQo</span><span class="hand-pip">QJs</span>
+          <span class="hand-pip">JTs</span><span class="hand-pip">A9s</span><span class="hand-pip">KTs</span>
+          <span class="hand-pip">A5s</span>
+        </div>
+      </div>
+      <div class="hand-cat">
+        <div class="hand-cat-title marginal">⚠️ Marginal — Late Position Only</div>
+        <div class="hand-cat-hands">
+          <span class="hand-pip">55</span><span class="hand-pip">44</span><span class="hand-pip">33</span>
+          <span class="hand-pip">22</span><span class="hand-pip">ATo</span><span class="hand-pip">KJo</span>
+          <span class="hand-pip">QTs</span><span class="hand-pip">T9s</span><span class="hand-pip">98s</span>
+          <span class="hand-pip">87s</span><span class="hand-pip">76s</span>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">13×13 Hand Matrix</h2>
+    <div class="matrix-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#aa00ff"></div><span style="color:#bb44ff">Pairs (top-left diagonal)</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#00c853"></div><span>Premium</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#69f0ae"></div><span>Strong</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ffd600"></div><span>Playable</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff6d00"></div><span>Marginal</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#1a1a2e; border:1px solid #555"></div><span>Fold</span></div>
+    </div>
+    <p style="font-size:0.68rem; color:var(--muted); margin-bottom:8px;">Upper-right = suited | Lower-left = offsuit | Diagonal = pairs</p>
+    <div class="preflop-matrix-wrap">
+      <table class="matrix-table" id="matrix-table"></table>
+    </div>
+
+    <h2 class="section-title">Key Statistics</h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">11.8%</div>
+        <div class="stat-label">Odds of flopping a set with a pocket pair</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">~6%</div>
+        <div class="stat-label">AKs equity edge over AKo heads-up</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">80%</div>
+        <div class="stat-label">AA wins vs KK heads-up (pre-flop)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">70%</div>
+        <div class="stat-label">Overpair wins vs two undercards ("domination")</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">~50%</div>
+        <div class="stat-label">Suited connector wins vs two overcards</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">32%</div>
+        <div class="stat-label">Odds of hitting a flush draw by river (from flop)</div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Classic Matchups</h2>
+    <table class="matchup-table">
+      <thead>
+        <tr><th>Matchup</th><th>Win %</th><th>Lose %</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>AA vs KK</td><td class="win-pct">82%</td><td class="lose-pct">18%</td></tr>
+        <tr><td>AA vs 72o</td><td class="win-pct">88%</td><td class="lose-pct">12%</td></tr>
+        <tr><td>KK vs QQ</td><td class="win-pct">81%</td><td class="lose-pct">19%</td></tr>
+        <tr><td>AKs vs QQ</td><td class="win-pct">46%</td><td class="lose-pct">54%</td></tr>
+        <tr><td>AKo vs JJ</td><td class="win-pct">43%</td><td class="lose-pct">57%</td></tr>
+        <tr><td>77 vs AKo</td><td class="win-pct">53%</td><td class="lose-pct">47%</td></tr>
+        <tr><td>JTs vs AKo</td><td class="win-pct">47%</td><td class="lose-pct">53%</td></tr>
+        <tr><td>AA vs random</td><td class="win-pct">85%</td><td class="lose-pct">15%</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-note">
+      <strong>💡 Pro Tip:</strong> In a heads-up matchup, the strongest hands (AA, KK) are ~80% favorites. But against a random hand, even AA only wins ~85% — which is why coolers happen!
+    </div>
+
+  </div>
+
+  <!-- ===================== TAB 3: STRATEGY ===================== -->
+  <div id="tab-strategy" class="tab-panel">
+
+    <h2 class="section-title">Beginner Fundamentals</h2>
+
+    <div class="tip-card beginner">
+      <div class="tip-icon">🎯</div>
+      <div class="tip-content">
+        <span class="tip-tag tag-beginner">Beginner #1</span>
+        <div class="tip-title">Play Fewer Hands</div>
+        <div class="tip-body">The #1 rule of poker. Most beginners play 40–60% of hands. Winning players play 15–25%. Fold more. Patience is profit. If you wouldn't raise with it, don't call with it.</div>
+      </div>
+    </div>
+
+    <div class="tip-card beginner">
+      <div class="tip-icon">📍</div>
+      <div class="tip-content">
+        <span class="tip-tag tag-beginner">Beginner</span>
+        <div class="tip-title">Position is Power</div>
+        <div class="tip-body">Acting last is a massive advantage. The dealer button (BTN) is the best seat — you see everyone act before you. Play tighter from early position (UTG), looser from the button. In poker, position = information = money.</div>
+      </div>
+    </div>
+
+    <div class="tip-card beginner">
+      <div class="tip-icon">🧮</div>
+      <div class="tip-content">
+        <span class="tip-tag tag-beginner">Beginner</span>
+        <div class="tip-title">Pot Odds Basics</div>
+        <div class="tip-body">If the call costs less than the pot equity your draw offers, call. On the flop with a flush draw (9 outs), you hit by the river ~35% of the time. If calling costs &lt;35% of the pot, it's profitable. The rule of 4: multiply outs × 4 on the flop = approximate % to hit by river.</div>
+      </div>
+    </div>
+
+    <div class="tip-card beginner">
+      <div class="tip-icon">🚪</div>
+      <div class="tip-content">
+        <span class="tip-tag tag-beginner">Beginner</span>
+        <div class="tip-title">Folding is Free</div>
+        <div class="tip-body">The best fold saves money. If the board shows J♠ Q♦ K♥ and you hold 5-7, you can't beat even top pair. Reading the board and knowing when you're beaten is the fastest way to stop bleeding chips. A fold costs nothing; a bad call costs stacks.</div>
+      </div>
+    </div>
+
+    <div class="tip-card beginner">
+      <div class="tip-icon">🎭</div>
+      <div class="tip-content">
+        <span class="tip-tag tag-beginner">Beginner</span>
+        <div class="tip-title">Smart Bluffing Only</div>
+        <div class="tip-body">Bluff with purpose, not randomly. Good bluffs: (1) you have outs if called (semi-bluff), (2) the board texture is scary for your opponent, (3) your story is consistent. Bad bluffs: multi-way pots, calling stations, or just because you "feel like it."</div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Intermediate Concepts</h2>
+
+    <div class="tip-card intermediate">
+      <div class="tip-icon">🗺️</div>
+      <div class="tip-content">
+        <span class="tip-tag tag-intermediate">Intermediate</span>
+        <div class="tip-title">Positional Play: UTG vs BTN</div>
+        <div class="tip-body">UTG (under the gun) acts first. Play only your top 10–15% of hands. BTN (button) acts last post-flop — open to 25–35% of hands. Middle positions (MP, HJ, CO) scale between. The further from the button, the tighter you play.</div>
+      </div>
+    </div>
+
+    <div class="tip-card intermediate">
+      <div class="tip-icon">⚡</div>
+      <div class="tip-content">
+        <span class="tip-tag tag-intermediate">Intermediate</span>
+        <div class="tip-title">Continuation Betting (C-Bet)</div>
+        <div class="tip-body">If you raised pre-flop, bet the flop often (~50–70% of the pot) regardless of whether you hit. This represents your strong pre-flop range. Use smaller c-bets on dry boards (e.g., A72 rainbow), larger on wet boards. Skip the c-bet in multi-way pots — less fold equity.</div>
+      </div>
+    </div>
+
+    <div class="tip-card intermediate">
+      <div class="tip-icon">🔍</div>
+      <div class="tip-content">
+        <span class="tip-tag tag-intermediate">Intermediate</span>
+        <div class="tip-title">Board Texture Reading</div>
+        <div class="tip-body"><strong style="color:var(--text)">Wet board:</strong> J♠ T♥ 9♦ — tons of draws, straights possible. Bet big or check-raise to deny equity. <strong style="color:var(--text)">Dry board:</strong> A♠ 7♦ 2♣ — few draws, bet small. When flush/straight draws complete, re-evaluate your value hands.</div>
+      </div>
+    </div>
+
+    <div class="tip-card intermediate">
+      <div class="tip-icon">📐</div>
+      <div class="tip-content">
+        <span class="tip-tag tag-intermediate">Intermediate</span>
+        <div class="tip-title">Stack-to-Pot Ratio (SPR)</div>
+        <div class="tip-body">SPR = effective stack ÷ pot size. Low SPR (1–3): commit with top pair or better. Medium SPR (4–9): need two pair+ to stack off. High SPR (10+): careful — sets/flushes/straights needed. In tournament play, SPR forces critical decisions more often than cash games.</div>
+      </div>
+    </div>
+
+    <div class="tip-card intermediate">
+      <div class="tip-icon">👀</div>
+      <div class="tip-content">
+        <span class="tip-tag tag-intermediate">Intermediate</span>
+        <div class="tip-title">Live Tells to Watch</div>
+        <div class="tip-body"><strong style="color:var(--text)">Strength = weakness:</strong> Dramatic sighs, reluctant calls often mean strong hands. <strong style="color:var(--text)">Speed:</strong> Quick bets often mean strong; slow means genuinely thinking (weak or very strong). <strong style="color:var(--text)">Chip stacking:</strong> Sloppy = loose player. Neat = tight. <strong style="color:var(--text)">Best tell:</strong> Shaking hands = excitement (strong hand), not nerves.</div>
+      </div>
+    </div>
+
+    <div class="tip-card intermediate">
+      <div class="tip-icon">💰</div>
+      <div class="tip-content">
+        <span class="tip-tag tag-intermediate">Intermediate</span>
+        <div class="tip-title">Bankroll Management</div>
+        <div class="tip-body">For cash games: keep 20–30 buy-ins for your stake. For tournaments: keep 50–100 buy-ins. Never sit at a table where the max buy-in is more than 5% of your bankroll. Moving down stakes when running bad is discipline, not weakness.</div>
+      </div>
+    </div>
+
+    <div class="info-note" style="margin-top: 16px;">
+      <strong>🃏 Remember:</strong> Poker is a long-term game. Any session result is just variance. Focus on making good decisions — the money follows good process over thousands of hands.
+    </div>
+
+  </div>
+
+  <!-- ===================== TAB 4: WIN CALCULATOR ===================== -->
+  <div id="tab-calc" class="tab-panel">
+
+    <div class="calc-section">
+      <div class="calc-label">Your Hole Cards</div>
+      <div class="selected-cards-display" id="hole-display">
+        <div class="card-slot" id="hole-slot-0">Card 1</div>
+        <div class="card-slot" id="hole-slot-1">Card 2</div>
+      </div>
+
+      <div class="calc-label" style="margin-top:8px; margin-bottom:6px;">Community Cards (optional)</div>
+      <div class="selected-cards-display" id="community-display">
+        <div class="card-slot" id="comm-slot-0">Flop 1</div>
+        <div class="card-slot" id="comm-slot-1">Flop 2</div>
+        <div class="card-slot" id="comm-slot-2">Flop 3</div>
+        <div class="card-slot" id="comm-slot-3">Turn</div>
+        <div class="card-slot" id="comm-slot-4">River</div>
+      </div>
+
+      <!-- Mode switch -->
+      <div class="picker-mode">
+        <button class="mode-btn active" id="mode-hole" onclick="setPickerMode('hole')">🃏 Hole Cards</button>
+        <button class="mode-btn" id="mode-community" onclick="setPickerMode('community')">🎴 Board Cards</button>
+      </div>
+
+      <!-- Card picker grid -->
+      <div class="card-picker">
+        <div class="picker-grid" id="picker-grid"></div>
+      </div>
+
+      <button class="reset-btn" onclick="resetCalc()">↩ Reset All Cards</button>
+    </div>
+
+    <!-- Result -->
+    <div class="result-box" id="result-box">
+      <div style="color:var(--muted); font-size:0.85rem; padding:10px 0;">
+        Select your 2 hole cards to calculate win probability
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-hands" onclick="switchTab('hands')">
+    <span class="nav-icon">🃏</span>
+    <span>Hands</span>
+  </button>
+  <button class="nav-btn" id="nav-preflop" onclick="switchTab('preflop')">
+    <span class="nav-icon">📊</span>
+    <span>Pre-Flop</span>
+  </button>
+  <button class="nav-btn" id="nav-strategy" onclick="switchTab('strategy')">
+    <span class="nav-icon">💡</span>
+    <span>Strategy</span>
+  </button>
+  <button class="nav-btn" id="nav-calc" onclick="switchTab('calc')">
+    <span class="nav-icon">🎲</span>
+    <span>Win%</span>
+  </button>
+</nav>
+
+<script>
+/* ============================================================
+   TAB SWITCHING
+   ============================================================ */
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+}
+
+/* ============================================================
+   CARD RENDERING HELPERS
+   ============================================================ */
+const SUITS = ['♠','♥','♦','♣'];
+const SUIT_NAMES = ['spades','hearts','diamonds','clubs'];
+const RANKS = ['A','K','Q','J','T','9','8','7','6','5','4','3','2'];
+const RED_SUITS = ['♥','♦'];
+
+function isRedSuit(suit) { return suit === '♥' || suit === '♦'; }
+
+function makePlayingCard(rank, suit, extraClass='') {
+  const colorClass = isRedSuit(suit) ? 'red-suit' : 'black-suit';
+  return `<div class="playing-card ${colorClass} ${extraClass}">
+    <div class="card-rank">${rank}<div class="card-suit-sm">${suit}</div></div>
+    <div class="card-suit-center">${suit}</div>
+    <div class="card-rank-bot">${rank}<div class="card-suit-sm">${suit}</div></div>
+  </div>`;
+}
+
+/* ============================================================
+   HAND EXAMPLES  (render into DOM)
+   ============================================================ */
+const handExamples = {
+  'hd-royal':    [['A','♠'],['K','♠'],['Q','♠'],['J','♠'],['T','♠']],
+  'hd-sf':       [['9','♥'],['8','♥'],['7','♥'],['6','♥'],['5','♥']],
+  'hd-foak':     [['K','♠'],['K','♥'],['K','♦'],['K','♣'],['3','♠']],
+  'hd-fh':       [['A','♠'],['A','♥'],['A','♦'],['J','♣'],['J','♥']],
+  'hd-flush':    [['K','♦'],['T','♦'],['8','♦'],['5','♦'],['3','♦']],
+  'hd-straight': [['T','♠'],['9','♥'],['8','♦'],['7','♣'],['6','♠']],
+  'hd-toak':     [['Q','♠'],['Q','♥'],['Q','♦'],['7','♣'],['2','♠']],
+  'hd-twopair':  [['J','♠'],['J','♥'],['8','♦'],['8','♣'],['A','♠']],
+  'hd-pair':     [['T','♠'],['T','♥'],['K','♦'],['5','♣'],['2','♠']],
+  'hd-highcard': [['A','♠'],['Q','♥'],['T','♦'],['6','♣'],['3','♠']],
+};
+
+function renderHandExamples() {
+  // Royal flush gets gold glow
+  Object.entries(handExamples).forEach(([id, cards]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const glowClass = id === 'hd-royal' ? 'glow-gold' : '';
+    el.innerHTML = cards.map(([r,s]) => makePlayingCard(r, s, glowClass)).join('');
+  });
+}
+
+/* ============================================================
+   PRE-FLOP MATRIX
+   ============================================================ */
+// Rankings array [rank index i][rank index j] -> class
+// i >= j = pairs (diagonal), i < j = suited (upper right), i > j = offsuit (lower left)
+// ranks order: A K Q J T 9 8 7 6 5 4 3 2  (index 0=A, 12=2)
+const R = RANKS; // length 13
+
+// Strength classification: 'pp' (pocket pair), 's' (suited), 'o' (offsuit)
+// Returns CSS class for matrix cell
+function matrixClass(i, j) {
+  if (i === j) {
+    // Pocket pair
+    const r = i;
+    if (r <= 1) return 'm-pair-premium';   // AA, KK
+    if (r <= 3) return 'm-pair-strong';    // QQ, JJ
+    if (r <= 5) return 'm-pair-playable';  // TT, 99
+    if (r <= 8) return 'm-pair-marginal';  // 88, 77, 66, 55
+    return 'm-pair-fold';                  // 44 - 22
+  }
+  // i < j → upper triangle → suited (high rank = low index)
+  const hi = Math.min(i, j);
+  const lo = Math.max(i, j);
+  const suited = i < j;
+  const gap = lo - hi;
+
+  if (suited) {
+    // Suited combos
+    if (hi === 0 && lo === 1) return 'm-premium'; // AKs
+    if (hi === 0 && lo <= 3) return 'm-premium';  // AQs, AJs
+    if (hi === 0 && lo <= 5) return 'm-strong';   // ATs, A9s
+    if (hi === 0 && lo <= 8) return 'm-playable'; // A8s-A5s
+    if (hi === 0) return 'm-marginal';             // A4s-A2s
+    if (hi === 1 && lo <= 3) return 'm-strong';   // KQs, KJs
+    if (hi === 1 && lo <= 5) return 'm-playable'; // KTs, K9s
+    if (hi === 1 && lo <= 7) return 'm-marginal'; // K8s-K6s
+    if (hi === 1) return 'm-fold';
+    if (hi === 2 && lo === 3) return 'm-strong';  // QJs
+    if (hi === 2 && lo <= 5) return 'm-playable'; // QTs, Q9s
+    if (hi === 2 && lo <= 7) return 'm-marginal';
+    if (hi === 2) return 'm-fold';
+    if (hi === 3 && lo === 4) return 'm-playable'; // JTs
+    if (hi === 3 && lo <= 6) return 'm-playable';  // J9s, J8s
+    if (hi === 3 && lo <= 8) return 'm-marginal';
+    if (hi === 3) return 'm-fold';
+    if (hi === 4 && gap <= 2) return 'm-playable'; // T9s, T8s
+    if (hi === 4 && gap <= 3) return 'm-marginal';
+    if (hi === 5 && gap <= 2) return 'm-playable'; // 98s, 97s
+    if (hi === 5 && gap === 3) return 'm-marginal';
+    if (hi === 6 && gap <= 2) return 'm-playable'; // 87s, 86s
+    if (hi === 7 && gap === 1) return 'm-marginal'; // 76s
+    return 'm-fold';
+  } else {
+    // Offsuit combos
+    if (hi === 0 && lo === 1) return 'm-premium'; // AKo
+    if (hi === 0 && lo === 2) return 'm-strong';  // AQo
+    if (hi === 0 && lo === 3) return 'm-strong';  // AJo
+    if (hi === 0 && lo <= 5) return 'm-playable'; // ATo, A9o
+    if (hi === 0 && lo <= 7) return 'm-marginal'; // A8o-A6o
+    if (hi === 0) return 'm-fold';                // A5o-A2o
+    if (hi === 1 && lo === 2) return 'm-strong';  // KQo
+    if (hi === 1 && lo === 3) return 'm-playable'; // KJo
+    if (hi === 1 && lo <= 5) return 'm-marginal'; // KTo, K9o
+    if (hi === 1) return 'm-fold';
+    if (hi === 2 && lo === 3) return 'm-playable'; // QJo
+    if (hi === 2 && lo <= 5) return 'm-marginal';
+    if (hi === 2) return 'm-fold';
+    if (hi === 3 && lo === 4) return 'm-marginal'; // JTo
+    if (hi === 3) return 'm-fold';
+    return 'm-fold';
+  }
+}
+
+function buildMatrix() {
+  const table = document.getElementById('matrix-table');
+  if (!table) return;
+  let html = '<thead><tr><th></th>';
+  R.forEach(r => { html += `<th>${r}</th>`; });
+  html += '</tr></thead><tbody>';
+  R.forEach((r1, i) => {
+    html += `<tr><th>${r1}</th>`;
+    R.forEach((r2, j) => {
+      const cls = matrixClass(i, j);
+      const hi = Math.min(i,j), lo = Math.max(i,j);
+      const label = (i === j) ? r1+r1 : (i < j ? R[hi]+R[lo]+'s' : R[hi]+R[lo]+'o');
+      html += `<td class="${cls}" title="${label}">${label.length <= 3 ? label : ''}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+/* ============================================================
+   WIN PROBABILITY CALCULATOR
+   ============================================================ */
+
+// Pre-flop equity table for 169 canonical hands (heads-up vs random hand)
+// Format: "AKs" -> equity %, generated from known poker math references
+const PREFLOP_EQUITY = {
+  'AA':85,'KK':82,'QQ':80,'JJ':77,'TT':75,'99':72,'88':69,'77':67,'66':64,'55':62,'44':60,'33':58,'22':55,
+  'AKs':67,'AQs':66,'AJs':65,'ATs':64,'A9s':63,'A8s':62,'A7s':61,'A6s':61,'A5s':62,'A4s':61,'A3s':60,'A2s':60,
+  'AKo':65,'AQo':64,'AJo':63,'ATo':62,'A9o':61,'A8o':60,'A7o':59,'A6o':59,'A5o':59,'A4o':59,'A3o':58,'A2o':58,
+  'KQs':63,'KJs':62,'KTs':61,'K9s':60,'K8s':59,'K7s':59,'K6s':58,'K5s':57,'K4s':57,'K3s':56,'K2s':56,
+  'KQo':61,'KJo':60,'KTo':59,'K9o':58,'K8o':57,'K7o':56,'K6o':55,'K5o':55,'K4o':54,'K3o':54,'K2o':53,
+  'QJs':60,'QTs':59,'Q9s':58,'Q8s':57,'Q7s':56,'Q6s':56,'Q5s':55,'Q4s':55,'Q3s':54,'Q2s':54,
+  'QJo':58,'QTo':57,'Q9o':56,'Q8o':55,'Q7o':54,'Q6o':53,'Q5o':53,'Q4o':52,'Q3o':52,'Q2o':51,
+  'JTs':57,'J9s':57,'J8s':56,'J7s':55,'J6s':54,'J5s':53,'J4s':52,'J3s':52,'J2s':51,
+  'JTo':56,'J9o':55,'J8o':54,'J7o':53,'J6o':52,'J5o':51,'J4o':51,'J3o':50,'J2o':50,
+  'T9s':56,'T8s':55,'T7s':54,'T6s':53,'T5s':52,'T4s':51,'T3s':51,'T2s':50,
+  'T9o':54,'T8o':53,'T7o':52,'T6o':51,'T5o':50,'T4o':50,'T3o':49,'T2o':49,
+  '98s':54,'97s':53,'96s':53,'95s':52,'94s':51,'93s':50,'92s':50,
+  '98o':52,'97o':51,'96o':51,'95o':50,'94o':49,'93o':49,'92o':48,
+  '87s':53,'86s':52,'85s':52,'84s':51,'83s':50,'82s':49,
+  '87o':51,'86o':50,'85o':50,'84o':49,'83o':48,'82o':48,
+  '76s':52,'75s':51,'74s':50,'73s':50,'72s':49,
+  '76o':50,'75o':49,'74o':49,'73o':48,'72o':45,
+  '65s':51,'64s':50,'63s':49,'62s':48,
+  '65o':49,'64o':48,'63o':48,'62o':47,
+  '54s':50,'53s':49,'52s':48,
+  '54o':48,'53o':48,'52o':47,
+  '43s':49,'42s':48,'32s':47,
+  '43o':47,'42o':46,'32o':45,
+};
+
+// Normalize a 2-card hand to canonical key
+function getHandKey(c1, c2) {
+  const rankOrder = 'AKQJT98765432';
+  const r1 = c1.rank === '10' ? 'T' : c1.rank;
+  const r2 = c2.rank === '10' ? 'T' : c2.rank;
+  const i1 = rankOrder.indexOf(r1);
+  const i2 = rankOrder.indexOf(r2);
+  const [hi, lo] = i1 <= i2 ? [r1, r2] : [r2, r1];
+  if (r1 === r2) return hi + lo; // pair
+  const suited = c1.suit === c2.suit ? 's' : 'o';
+  return hi + lo + suited;
+}
+
+function getPreflopEquity(c1, c2) {
+  const key = getHandKey(c1, c2);
+  return PREFLOP_EQUITY[key] || 50;
+}
+
+// Post-flop: count outs and apply rule of 4/2
+function countOuts(holeCards, communityCards) {
+  const allCards = [...holeCards, ...communityCards];
+  const ranks = allCards.map(c => c.rank === '10' ? 'T' : c.rank);
+  const suits = allCards.map(c => c.suit);
+  const rankOrder = 'AKQJT98765432';
+  const ri = r => rankOrder.indexOf(r === '10' ? 'T' : r);
+
+  // Suit counts for flush draw
+  const suitCount = {};
+  suits.forEach(s => { suitCount[s] = (suitCount[s]||0)+1; });
+  const flushSuit = Object.entries(suitCount).find(([s,c]) => c >= 4);
+
+  // Rank counts
+  const rankCount = {};
+  ranks.forEach(r => { rankCount[r] = (rankCount[r]||0)+1; });
+
+  const usedCards = allCards.length;
+  const remaining = 52 - usedCards;
+  const streetsToCome = 5 - communityCards.length; // 1 or 2 cards to come
+
+  let outs = 0;
+  let drawType = '';
+
+  // Check current best hand
+  const pairs = Object.values(rankCount).filter(v => v === 2).length;
+  const trips = Object.values(rankCount).filter(v => v === 3).length;
+  const quads = Object.values(rankCount).filter(v => v === 4).length;
+
+  // Flush draw (4 to a flush)
+  if (flushSuit) {
+    const [fs, fc] = flushSuit;
+    if (fc === 4) {
+      outs += 9;
+      drawType = 'Flush draw (9 outs)';
+    }
+  }
+
+  // Straight draw
+  const rankIndices = [...new Set(ranks.map(r => ri(r)))].sort((a,b)=>a-b);
+  let maxConsec = 1, curConsec = 1;
+  for (let i = 1; i < rankIndices.length; i++) {
+    if (rankIndices[i] === rankIndices[i-1] + 1) { curConsec++; maxConsec = Math.max(maxConsec, curConsec); }
+    else curConsec = 1;
+  }
+  if (maxConsec === 4 && outs === 0) {
+    outs += 8; // open-ended
+    drawType = 'Open-ended straight draw (8 outs)';
+  } else if (maxConsec === 4 && outs > 0) {
+    outs += 6; // combo (some overlap)
+    drawType = 'Flush + straight draw (15 outs)';
+  }
+
+  // Set draw
+  if (trips === 0 && quads === 0) {
+    const holeRanks = holeCards.map(c => c.rank === '10' ? 'T' : c.rank);
+    const commRanks = communityCards.map(c => c.rank === '10' ? 'T' : c.rank);
+    holeRanks.forEach(r => {
+      if ((rankCount[r]||0) === 2 && commRanks.includes(r)) {
+        // pair on board with hole card = set draw would be flopping set
+        // already have pair, looking for trips
+        if (outs === 0) { outs += 2; drawType = 'Set draw (2 outs)'; }
+      }
+    });
+  }
+
+  // Two pair to full house
+  if (trips === 1 && pairs === 0 && outs === 0) {
+    outs += 7; drawType = 'Trips → full house (7 outs)';
+  }
+
+  return { outs, drawType, streetsToCome, remaining };
+}
+
+// ============================================================
+// Calculator state
+// ============================================================
+let holeCards = [];       // max 2: [{rank, suit}, ...]
+let communityCards = [];  // max 5
+let pickerMode = 'hole';  // 'hole' or 'community'
+
+const RANKS_DISPLAY = ['A','K','Q','J','T','9','8','7','6','5','4','3','2'];
+const SUITS_DISPLAY = [
+  {sym:'♠', cls:'black-suit'},
+  {sym:'♥', cls:'red-suit'},
+  {sym:'♦', cls:'red-suit'},
+  {sym:'♣', cls:'black-suit'},
+];
+
+function cardId(rank, suit) { return rank + '_' + suit.replace(/[^a-zA-Z]/g,'X'); }
+function suitToName(s) {
+  if(s==='♠') return 'S';
+  if(s==='♥') return 'H';
+  if(s==='♦') return 'D';
+  if(s==='♣') return 'C';
+  return s;
+}
+function cardKey(rank, suit) { return rank + suitToName(suit); }
+
+function isCardUsed(rank, suit) {
+  const key = cardKey(rank, suit);
+  const allUsed = [...holeCards, ...communityCards];
+  return allUsed.some(c => cardKey(c.rank, c.suit) === key);
+}
+function isHoleCard(rank, suit) {
+  const key = cardKey(rank, suit);
+  return holeCards.some(c => cardKey(c.rank, c.suit) === key);
+}
+function isCommunityCard(rank, suit) {
+  const key = cardKey(rank, suit);
+  return communityCards.some(c => cardKey(c.rank, c.suit) === key);
+}
+
+function buildPickerGrid() {
+  const grid = document.getElementById('picker-grid');
+  if (!grid) return;
+  let html = '';
+  SUITS_DISPLAY.forEach(suit => {
+    html += `<div class="picker-row">`;
+    html += `<div class="picker-row-label">${suit.sym}</div>`;
+    RANKS_DISPLAY.forEach(rank => {
+      const key = cardKey(rank, suit.sym);
+      const used = isCardUsed(rank, suit.sym);
+      const isHole = isHoleCard(rank, suit.sym);
+      const isComm = isCommunityCard(rank, suit.sym);
+      let cls = `picker-mini-card ${suit.cls}`;
+      if (isHole) cls += ' selected-hole';
+      else if (isComm) cls += ' selected-community';
+      else if (used) cls += ' disabled';
+      const displayRank = rank === 'T' ? '10' : rank;
+      html += `<div class="${cls}" data-rank="${rank}" data-suit="${suit.sym}" onclick="pickCard('${rank}','${suit.sym}')">${displayRank}</div>`;
+    });
+    html += `</div>`;
+  });
+  grid.innerHTML = html;
+}
+
+function pickCard(rank, suit) {
+  const key = cardKey(rank, suit);
+  const card = { rank, suit };
+
+  if (pickerMode === 'hole') {
+    // Toggle
+    const idx = holeCards.findIndex(c => cardKey(c.rank, c.suit) === key);
+    if (idx >= 0) {
+      holeCards.splice(idx, 1);
+    } else {
+      if (holeCards.length >= 2) return; // max 2
+      if (isCommunityCard(rank, suit)) return; // already used
+      holeCards.push(card);
+    }
+  } else {
+    // Community
+    const idx = communityCards.findIndex(c => cardKey(c.rank, c.suit) === key);
+    if (idx >= 0) {
+      communityCards.splice(idx, 1);
+    } else {
+      if (communityCards.length >= 5) return;
+      if (isHoleCard(rank, suit)) return;
+      communityCards.push(card);
+    }
+  }
+
+  refreshDisplay();
+}
+
+function setPickerMode(mode) {
+  pickerMode = mode;
+  document.getElementById('mode-hole').classList.toggle('active', mode === 'hole');
+  document.getElementById('mode-community').classList.toggle('active', mode === 'community');
+  buildPickerGrid();
+}
+
+function renderCardInSlot(card, size='normal') {
+  const rank = card.rank === '10' ? 'T' : card.rank;
+  const suit = card.suit;
+  const colorClass = isRedSuit(suit) ? 'red-suit' : 'black-suit';
+  return `<div class="playing-card ${colorClass} filled">
+    <div class="card-rank">${rank}<div class="card-suit-sm">${suit}</div></div>
+    <div class="card-suit-center">${suit}</div>
+    <div class="card-rank-bot">${rank}<div class="card-suit-sm">${suit}</div></div>
+  </div>`;
+}
+
+function refreshDisplay() {
+  // Hole card slots
+  const slotLabels = ['Card 1','Card 2'];
+  for (let i = 0; i < 2; i++) {
+    const slot = document.getElementById('hole-slot-'+i);
+    if (!slot) continue;
+    if (holeCards[i]) {
+      slot.outerHTML = renderCardInSlot(holeCards[i]).replace('class="playing-card', `id="hole-slot-${i}" class="playing-card`);
+    } else {
+      // Re-render as empty slot
+      const parent = document.getElementById('hole-display');
+      if (parent) {
+        const slots = parent.querySelectorAll('.card-slot, .playing-card');
+        // rebuild
+      }
+    }
+  }
+  // Rebuild hole display
+  const holeDisp = document.getElementById('hole-display');
+  if (holeDisp) {
+    const commLabels = ['Card 1','Card 2'];
+    holeDisp.innerHTML = '';
+    for (let i = 0; i < 2; i++) {
+      if (holeCards[i]) {
+        const r = holeCards[i].rank === '10' ? 'T' : holeCards[i].rank;
+        const s = holeCards[i].suit;
+        const cc = isRedSuit(s) ? 'red-suit' : 'black-suit';
+        holeDisp.innerHTML += `<div class="playing-card ${cc} filled">
+          <div class="card-rank">${r}<div class="card-suit-sm">${s}</div></div>
+          <div class="card-suit-center">${s}</div>
+          <div class="card-rank-bot">${r}<div class="card-suit-sm">${s}</div></div>
+        </div>`;
+      } else {
+        holeDisp.innerHTML += `<div class="card-slot">Card ${i+1}</div>`;
+      }
+    }
+  }
+
+  // Community display
+  const commDisp = document.getElementById('community-display');
+  const commLabels2 = ['Flop 1','Flop 2','Flop 3','Turn','River'];
+  if (commDisp) {
+    commDisp.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      if (communityCards[i]) {
+        const r = communityCards[i].rank === '10' ? 'T' : communityCards[i].rank;
+        const s = communityCards[i].suit;
+        const cc = isRedSuit(s) ? 'red-suit' : 'black-suit';
+        commDisp.innerHTML += `<div class="playing-card ${cc} filled" style="border-color:rgba(79,195,247,0.5); box-shadow: 0 0 8px rgba(79,195,247,0.3), 0 2px 8px rgba(0,0,0,0.6)">
+          <div class="card-rank">${r}<div class="card-suit-sm">${s}</div></div>
+          <div class="card-suit-center">${s}</div>
+          <div class="card-rank-bot">${r}<div class="card-suit-sm">${s}</div></div>
+        </div>`;
+      } else {
+        commDisp.innerHTML += `<div class="card-slot">${commLabels2[i]}</div>`;
+      }
+    }
+  }
+
+  buildPickerGrid();
+  calcResult();
+}
+
+function resetCalc() {
+  holeCards = [];
+  communityCards = [];
+  refreshDisplay();
+  document.getElementById('result-box').innerHTML = `
+    <div style="color:var(--muted); font-size:0.85rem; padding:10px 0;">
+      Select your 2 hole cards to calculate win probability
+    </div>`;
+}
+
+function calcResult() {
+  const box = document.getElementById('result-box');
+  if (!box) return;
+
+  if (holeCards.length < 2) {
+    box.innerHTML = `<div style="color:var(--muted); font-size:0.85rem; padding:10px 0;">Select your 2 hole cards to calculate win probability</div>`;
+    return;
+  }
+
+  let equity, label, extra = '';
+
+  if (communityCards.length === 0) {
+    // Pre-flop: use lookup table
+    equity = getPreflopEquity(holeCards[0], holeCards[1]);
+    const key = getHandKey(holeCards[0], holeCards[1]);
+    label = `Pre-flop equity vs random opponent`;
+    extra = `<div style="font-size:0.72rem; color:var(--muted); margin-top:4px;">Hand: <strong style="color:var(--text)">${key}</strong></div>`;
+  } else {
+    // Post-flop: start from pre-flop equity then adjust with outs
+    const basePf = getPreflopEquity(holeCards[0], holeCards[1]);
+    const { outs, drawType, streetsToCome } = countOuts(holeCards, communityCards);
+
+    // Draw equity adjustment using rule of 4/2
+    let drawEquity = 0;
+    if (streetsToCome === 2) drawEquity = outs * 4;
+    else if (streetsToCome === 1) drawEquity = outs * 2;
+
+    // Blend: if we have a strong draw, boost equity
+    // Otherwise, decay toward 30% if missed everything
+    const missedPenalty = communityCards.length >= 3 && outs === 0 ? -10 : 0;
+    equity = Math.min(95, Math.max(15, Math.round(basePf * 0.6 + drawEquity * 0.4 + missedPenalty)));
+
+    const stage = communityCards.length === 3 ? 'flop' : communityCards.length === 4 ? 'turn' : 'river';
+    label = `Estimated equity (${stage})`;
+    if (drawType) {
+      extra = `<div style="font-size:0.72rem; color:var(--blue); margin-top:4px;">🎯 ${drawType} → ~${drawEquity}% to improve</div>`;
+    } else if (outs === 0) {
+      extra = `<div style="font-size:0.72rem; color:var(--muted); margin-top:4px;">No significant draws detected — playing made hand strength</div>`;
+    }
+  }
+
+  // Recommendation
+  let recClass, recText;
+  if (equity >= 60) { recClass='rec-raise'; recText='🚀 RAISE / BET'; }
+  else if (equity >= 40) { recClass='rec-call'; recText='📞 CALL / CHECK'; }
+  else { recClass='rec-fold'; recText='🚪 CONSIDER FOLD'; }
+
+  const pctClass = equity >= 60 ? '' : equity >= 40 ? 'medium' : 'low';
+  const fillPct = Math.max(3, equity);
+
+  box.innerHTML = `
+    <div class="result-pct ${pctClass}">${equity}%</div>
+    <div class="result-label">${label}</div>
+    ${extra}
+    <div class="equity-bar"><div class="equity-fill" style="width:${fillPct}%"></div></div>
+    <div style="display:flex; justify-content:space-between; font-size:0.65rem; color:var(--muted); margin-bottom:10px;">
+      <span>0% (lose)</span><span>50% (coin flip)</span><span>100% (win)</span>
+    </div>
+    <span class="recommendation ${recClass}">${recText}</span>
+    <div class="result-breakdown" style="margin-top:14px;">
+      <div class="breakdown-item"><div class="breakdown-key">Your equity</div><div class="breakdown-val">${equity}%</div></div>
+      <div class="breakdown-item"><div class="breakdown-key">Opponent equity</div><div class="breakdown-val">${100-equity}%</div></div>
+      <div class="breakdown-item"><div class="breakdown-key">Hole cards</div><div class="breakdown-val">${holeCards.map(c=>(c.rank==='10'?'T':c.rank)+c.suit).join(' ')}</div></div>
+      <div class="breakdown-item"><div class="breakdown-key">Board cards</div><div class="breakdown-val">${communityCards.length > 0 ? communityCards.map(c=>(c.rank==='10'?'T':c.rank)+c.suit).join(' ') : 'none'}</div></div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', function() {
+  renderHandExamples();
+  buildMatrix();
+  buildPickerGrid();
+
+  // Register service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+});
+</script>
+</body>
+</html>
